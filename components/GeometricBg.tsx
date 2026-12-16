@@ -125,7 +125,8 @@ export default function GeometricBg() {
         ctx.beginPath()
         for (let x = -p.size; x <= p.size; x += 2) {
           const y = Math.sin((x / p.size) * Math.PI * 2) * (p.size * .35)
-          x === -p.size ? ctx.moveTo(x, y) : ctx.lineTo(x, y)
+          if (x === -p.size) ctx.moveTo(x, y)
+          else ctx.lineTo(x, y)
         }
         ctx.stroke()
 
@@ -148,9 +149,7 @@ export default function GeometricBg() {
       ctx.restore()
     }
 
-    let frame = 0
     const draw = () => {
-      frame++
       ctx.clearRect(0, 0, canvas.width, canvas.height)
 
       particles.forEach(p => {

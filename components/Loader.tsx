@@ -46,7 +46,7 @@ function ChdSvg({ accent, size = 90 }: { accent: string; size?: number }) {
   )
 }
 
-function ColorSwatch({ name, t, isActive, onEnter, onLeave, onSelect }: {
+function ColorSwatch({ t, isActive, onEnter, onLeave, onSelect }: {
   name: ThemeName
   t: typeof THEMES[ThemeName]
   isActive: boolean
@@ -195,7 +195,7 @@ export default function Loader() {
         {phase === 'pick' && (
           <div style={{ animation:'ld-slideup .5s cubic-bezier(.16,1,.3,1)', textAlign:'center' }}>
             <p style={{ fontFamily:'monospace', fontSize:10, letterSpacing:4, textTransform:'uppercase', color:'rgba(255,255,255,.3)', marginBottom:22 }}>
-              // choisir votre couleur d&apos;accent
+              {'// '}choisir votre couleur d&apos;accent
             </p>
             <div style={{ display:'flex', gap:4, justifyContent:'center', flexWrap:'wrap' }}>
               {(Object.entries(THEMES) as [ThemeName, typeof THEMES[ThemeName]][]).map(([key, t]) => (
@@ -217,7 +217,7 @@ export default function Loader() {
         {/* Label */}
         {phase === 'anim' && (
           <p style={{ fontFamily:'monospace', fontSize:9, letterSpacing:3, textTransform:'uppercase', color: curAccent + '55' }}>
-            // initialisation
+            {'// '}initialisation
           </p>
         )}
       </div>

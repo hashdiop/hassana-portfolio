@@ -101,7 +101,8 @@ export default function Navbar() {
     closeMenu()
     setTimeout(() => {
       const el = document.querySelector(href)
-      el ? el.scrollIntoView({ behavior:'smooth' }) : router.push('/' + href)
+      if (el) el.scrollIntoView({ behavior:'smooth' })
+      else router.push('/' + href)
     }, 200)
   }
 

@@ -2,7 +2,6 @@
 
 import { Monitor, Server, ShoppingCart, LayoutDashboard } from 'lucide-react'
 import { useLang } from '@/context/LangContext'
-import { useReveal } from '@/hooks/useReveal'
 
 const SVCS = [
   {
@@ -33,7 +32,6 @@ const SVCS = [
 
 export default function Services() {
   const { lang } = useLang()
-  const hRef = useReveal<HTMLDivElement>()
 
   return (
     <section id="services">

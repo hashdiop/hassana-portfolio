@@ -2,7 +2,6 @@
 
 import { useEffect, useRef } from 'react'
 import { useLang } from '@/context/LangContext'
-import { SKILLS } from '@/lib/data'
 import StackScroll from '@/components/StackScroll'
 
 const CATS = {

@@ -45,7 +45,7 @@ export default function Process() {
   return (
     <section id="process" className="section">
       <div ref={hRef} className="scene-reveal mb-16">
-        <p className="sec-label">// {t('s_process')}</p>
+        <p className="sec-label">{'// '}{t('s_process')}</p>
         <h2 className="sec-title">{t('t_process')}</h2>
         <p className="sec-sub">{t('process_sub')}</p>
       </div>

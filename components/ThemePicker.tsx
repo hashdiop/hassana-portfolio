@@ -99,7 +99,7 @@ export default function ThemePicker() {
         </div>
 
         <p style={{ fontFamily:'monospace', fontSize:10, letterSpacing:4, textTransform:'uppercase', color:'rgba(255,255,255,.3)', marginBottom:10 }}>
-          // couleur d&apos;accent
+          {'// '}couleur d&apos;accent
         </p>
         <h2 style={{ fontFamily:'var(--font-syne),sans-serif', fontSize:'clamp(22px,4vw,36px)', fontWeight:800, letterSpacing:'-.02em', color:'#fff', marginBottom:6 }}>
           CHANGER LE THÈME

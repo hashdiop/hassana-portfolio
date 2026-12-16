@@ -21,7 +21,7 @@ export default function CustomCursor() {
     })
 
     let mPos = { x: -200, y: -200 }
-    let rPos = { x: -200, y: -200 }
+    const rPos = { x: -200, y: -200 }
     const tPos = Array.from({ length: TRS }, () => ({ x: -200, y: -200 }))
 
     const onMove = (e: MouseEvent) => {

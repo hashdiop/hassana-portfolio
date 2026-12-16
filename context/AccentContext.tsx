@@ -1,6 +1,6 @@
 'use client'
 
-import { createContext, useContext, useState, useEffect, ReactNode } from 'react'
+import { createContext, useContext, useState, useEffect, useSyncExternalStore, ReactNode } from 'react'
 
 export type ThemeName = 'jade' | 'cobalt' | 'amber' | 'coral' | 'violet'
 
@@ -40,29 +40,32 @@ const AccentContext = createContext<Ctx>({
   showPicker: false, openPicker: () => {}, closePicker: () => {},
 })
 
+// Saved theme from localStorage: undefined on the server / during hydration,
+// null when nothing valid is saved (first visit).
+const subscribeNoop = () => () => {}
+const readSaved = (): ThemeName | null => {
+  const saved = localStorage.getItem(KEY) as ThemeName | null
+  return saved && THEMES[saved] ? saved : null
+}
+const readSavedOnServer = (): ThemeName | null | undefined => undefined
+
 export function AccentProvider({ children }: { children: ReactNode }) {
-  const [theme, setThemeState]    = useState<ThemeName>('jade')
-  const [needsPick, setNeedsPick] = useState(false)
+  const saved = useSyncExternalStore<ThemeName | null | undefined>(subscribeNoop, readSaved, readSavedOnServer)
+  const [picked, setPicked]         = useState<ThemeName | null>(null)
   const [showPicker, setShowPicker] = useState(false)
 
+  const theme: ThemeName = picked ?? saved ?? 'jade'
+  const needsPick        = saved === null && picked === null
+
   useEffect(() => {
-    const saved = localStorage.getItem(KEY) as ThemeName | null
-    if (saved && THEMES[saved]) {
-      setThemeState(saved)
-      apply(saved)
-    } else {
-      apply('jade')
-      setNeedsPick(true)
-    }
-  }, [])
+    if (saved !== undefined) apply(theme)
+  }, [saved, theme])
 
   const setTheme = (t: ThemeName) => {
     localStorage.setItem(KEY, t)
     if (needsPick) {
       // First visit — apply without reload
-      setThemeState(t)
-      apply(t)
-      setNeedsPick(false)
+      setPicked(t)
     } else {
       // Post-load change — reload for full consistency
       window.location.reload()

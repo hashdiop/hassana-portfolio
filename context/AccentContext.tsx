@@ -29,14 +29,13 @@ export function apply(name: ThemeName) {
 interface Ctx {
   theme: ThemeName
   setTheme: (t: ThemeName) => void
-  needsPick: boolean          // true on first visit
   showPicker: boolean         // navbar-triggered
   openPicker: () => void
   closePicker: () => void
 }
 
 const AccentContext = createContext<Ctx>({
-  theme: 'jade', setTheme: () => {}, needsPick: false,
+  theme: 'jade', setTheme: () => {},
   showPicker: false, openPicker: () => {}, closePicker: () => {},
 })
 
@@ -55,7 +54,6 @@ export function AccentProvider({ children }: { children: ReactNode }) {
   const [showPicker, setShowPicker] = useState(false)
 
   const theme: ThemeName = picked ?? saved ?? 'jade'
-  const needsPick        = saved === null && picked === null
 
   useEffect(() => {
     if (saved !== undefined) apply(theme)
@@ -63,19 +61,13 @@ export function AccentProvider({ children }: { children: ReactNode }) {
 
   const setTheme = (t: ThemeName) => {
     localStorage.setItem(KEY, t)
-    if (needsPick) {
-      // First visit — apply without reload
-      setPicked(t)
-    } else {
-      // Post-load change — reload for full consistency
-      window.location.reload()
-    }
+    setPicked(t)
     setShowPicker(false)
   }
 
   return (
     <AccentContext.Provider value={{
-      theme, setTheme, needsPick,
+      theme, setTheme,
       showPicker,
       openPicker:  () => setShowPicker(true),
       closePicker: () => setShowPicker(false),

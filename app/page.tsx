@@ -3,9 +3,6 @@
 import { useEffect } from 'react'
 import ThemePicker   from '@/components/ThemePicker'
 import ScrollToTop   from '@/components/ScrollToTop'
-import Loader        from '@/components/Loader'
-import GeometricBg   from '@/components/GeometricBg'
-import CursorGlow    from '@/components/CursorGlow'
 import Navbar        from '@/components/Navbar'
 import Hero          from '@/components/Hero'
 import About         from '@/components/About'
@@ -72,12 +69,9 @@ export default function Page() {
       />
 
       <ThemePicker />
-      <Loader />
       <ScrollToTop />
-      <GeometricBg />
-      <CursorGlow />
       <Navbar />
-      <main style={{ position:'relative', zIndex:2 }}>
+      <main>
         <Hero />
         <About />
         <Services />

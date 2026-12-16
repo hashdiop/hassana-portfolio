@@ -2,67 +2,57 @@
 
 import { Monitor, Server, ShoppingCart, LayoutDashboard } from 'lucide-react'
 import { useLang } from '@/context/LangContext'
+import { SERVICES, PROCESS } from '@/lib/data'
+import { TKey } from '@/lib/i18n'
 
-const SVCS = [
-  {
-    Icon: Monitor,
-    fr: { title: 'Interface Web React', desc: 'Interfaces rapides, accessibles et responsives. De la maquette à l\'app déployée, axée sur l\'expérience utilisateur.' },
-    en: { title: 'React Web Interface', desc: 'Fast, accessible and responsive interfaces. From mockup to deployed app, focused on user experience.' },
-    tags: ['React', 'Next.js', 'TailwindCSS'],
-  },
-  {
-    Icon: Server,
-    fr: { title: 'API & Backend Node.js', desc: 'Architecture REST solide, JWT, WebSockets. Une API prête pour la production et documentée.' },
-    en: { title: 'Node.js API & Backend', desc: 'Solid REST architecture, JWT, WebSockets. A production-ready, documented API.' },
-    tags: ['Node.js', 'Express', 'MongoDB'],
-  },
-  {
-    Icon: ShoppingCart,
-    fr: { title: 'E-Commerce complet', desc: 'Boutique en ligne avec panier, paiement Stripe, gestion des commandes et dashboard admin.' },
-    en: { title: 'Full E-Commerce', desc: 'Online store with cart, Stripe payment, order management and admin dashboard.' },
-    tags: ['Stripe', 'Auth JWT', 'Admin'],
-  },
-  {
-    Icon: LayoutDashboard,
-    fr: { title: 'Dashboard & Admin', desc: 'Tableaux de bord sur mesure avec graphiques temps réel, gestion CRUD et contrôle des accès.' },
-    en: { title: 'Dashboard & Admin', desc: 'Custom dashboards with real-time charts, CRUD management and access control.' },
-    tags: ['Charts', 'WebSockets', 'CRUD'],
-  },
-]
+const ICONS = { Monitor, Server, ShoppingCart, LayoutDashboard }
+// Taille de chaque tuile service dans la grille (dans l'ordre de SERVICES)
+const SPANS = ['c2', '', '', 'c3']
 
 export default function Services() {
-  const { lang } = useLang()
+  const { lang, t } = useLang()
+  const fr = lang === 'fr'
 
   return (
-    <section id="services">
-      <div className="wrap">
-        <p className="s-label reveal">02 / {lang === 'fr' ? 'Services' : 'Services'}</p>
-        <h2 className="s-title reveal">
-          {lang === 'fr' ? 'Ce que je ' : 'What I '}<span className="acc">{lang === 'fr' ? 'construis' : 'build'}</span>
-        </h2>
-        <div className="acc-bar reveal" />
-        <p className="s-sub reveal">
-          {lang === 'fr'
-            ? 'Des solutions web sur mesure, du prototype à la production.'
-            : 'Custom web solutions, from prototype to production.'}
-        </p>
+    <section id="services" className="wrap section">
+      <div className="section-head reveal">
+        <h2>{fr ? 'Ce que je construis' : 'What I build'}</h2>
+        <p>02</p>
+      </div>
 
-        <div className="svc-grid-dark">
-          {SVCS.map((s, i) => {
-            const { title, desc } = lang === 'fr' ? s.fr : s.en
-            return (
-              <div key={title} className="svc-card-dark reveal" style={{ transitionDelay: `${i * 80}ms` }}>
-                <div className="svc-icon-dark">
-                  <s.Icon size={20} color="var(--accent)" strokeWidth={1.5} />
-                </div>
-                <h3 className="svc-title-dark">{title}</h3>
-                <p className="svc-desc-dark">{desc}</p>
-                <div className="tag-row">
-                  {s.tags.map(t => <span key={t} className="tag">{t}</span>)}
-                </div>
+      <div className="bento">
+        {SERVICES.map((s, i) => {
+          const Icon = ICONS[s.icon]
+          return (
+            <div key={s.id} className={`tile hover reveal ${SPANS[i]}`} style={{ display: 'flex', flexDirection: 'column', gap: 14, minHeight: 220 }}>
+              <span style={{ width: 42, height: 42, borderRadius: 12, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--accent-bg)', color: 'var(--accent)' }}>
+                <Icon size={20} />
+              </span>
+              <p className="t-title">{t(s.titleKey as TKey)}</p>
+              <p className="muted" style={{ fontSize: 14, flex: 1 }}>{t(s.descKey as TKey)}</p>
+              <div className="chips">
+                {s.tags.map(tag => <span key={tag} className="chip">{tag}</span>)}
               </div>
-            )
-          })}
+            </div>
+          )
+        })}
+
+        {/* Méthode */}
+        <div className="tile accent reveal" style={{ display: 'flex', flexDirection: 'column', gap: 14, minHeight: 220 }}>
+          <p className="eyebrow">{fr ? 'Ma méthode' : 'How I work'}</p>
+          <ol style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 12, flex: 1, justifyContent: 'center' }}>
+            {PROCESS.map(p => (
+              <li key={p.step} style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                <span style={{ width: 28, height: 28, borderRadius: '50%', background: '#0a0a0a', color: 'var(--accent)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 13, fontWeight: 600, flexShrink: 0 }}>
+                  {p.step}
+                </span>
+                <span style={{ fontWeight: 600, fontSize: 16 }}>{t(p.titleKey as TKey)}</span>
+              </li>
+            ))}
+          </ol>
+          <p className="muted" style={{ fontSize: 13 }}>
+            {fr ? 'Du brief à la mise en ligne, en toute transparence.' : 'From brief to launch, fully transparent.'}
+          </p>
         </div>
       </div>
     </section>

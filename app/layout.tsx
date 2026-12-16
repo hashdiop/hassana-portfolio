@@ -1,12 +1,12 @@
 import type { Metadata } from 'next'
-import { Space_Mono, Syne } from 'next/font/google'
+import { Geist, Geist_Mono } from 'next/font/google'
 import './globals.css'
 import { LangProvider }   from '@/context/LangContext'
 import { AccentProvider } from '@/context/AccentContext'
 import Analytics           from '@/components/Analytics'
 
-const spaceMono = Space_Mono({ weight: ['400','700'], variable: '--font-space-mono', subsets: ['latin'], display: 'swap' })
-const syne      = Syne({ weight: ['400','700','800'], variable: '--font-syne', subsets: ['latin'], display: 'swap' })
+const geist     = Geist({ variable: '--font-geist', subsets: ['latin'], display: 'swap' })
+const geistMono = Geist_Mono({ variable: '--font-geist-mono', subsets: ['latin'], display: 'swap' })
 
 const SITE_URL = 'https://www.hashpro.tech'
 
@@ -87,7 +87,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="fr" className={`${spaceMono.variable} ${syne.variable}`} suppressHydrationWarning>
+    <html lang="fr" className={`${geist.variable} ${geistMono.variable}`} suppressHydrationWarning>
       <body suppressHydrationWarning>
         <Analytics />
         <AccentProvider>

@@ -1,12 +1,13 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { ArrowUp } from 'lucide-react'
 
 export default function ScrollToTop() {
   const [visible, setVisible] = useState(false)
 
   useEffect(() => {
-    const onScroll = () => setVisible(window.scrollY > 300)
+    const onScroll = () => setVisible(window.scrollY > 600)
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
@@ -15,35 +16,19 @@ export default function ScrollToTop() {
     <button
       onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
       aria-label="Retour en haut"
+      tabIndex={visible ? 0 : -1}
       style={{
-        position: 'fixed',
-        bottom: 28,
-        right: 28,
-        zIndex: 500,
-        width: 42,
-        height: 42,
-        background: 'var(--accent)',
-        border: 'none',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        cursor: 'none',
-        /* Apparition / disparition */
-        opacity:   visible ? 1 : 0,
-        transform: visible ? 'translateY(0)' : 'translateY(14px)',
+        position: 'fixed', bottom: 24, right: 24, zIndex: 90,
+        width: 46, height: 46, borderRadius: '50%',
+        background: 'var(--tile-2)', border: '1px solid var(--line-2)', color: 'var(--text)',
+        display: 'flex', alignItems: 'center', justifyContent: 'center',
+        opacity: visible ? 1 : 0,
+        transform: visible ? 'none' : 'translateY(12px)',
         pointerEvents: visible ? 'auto' : 'none',
-        transition: 'opacity .35s cubic-bezier(.16,1,.3,1), transform .35s cubic-bezier(.16,1,.3,1)',
-        /* Léger glow accent */
-        boxShadow: visible ? '0 0 18px rgba(var(--accent-rgb),.4)' : 'none',
+        transition: 'opacity .3s, transform .3s, background .2s',
       }}
-      onMouseEnter={e => (e.currentTarget.style.background = 'var(--accent-hover)')}
-      onMouseLeave={e => (e.currentTarget.style.background = 'var(--accent)')}
     >
-      <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
-        <path d="M7 12V2M2 7l5-5 5 5"
-          stroke="#000" strokeWidth="1.8"
-          strokeLinecap="round" strokeLinejoin="round"/>
-      </svg>
+      <ArrowUp size={18} />
     </button>
   )
 }

@@ -1,103 +1,50 @@
 'use client'
 
-import { useEffect, useRef } from 'react'
+import { Code2, Database, Wrench, ShieldCheck } from 'lucide-react'
 import { useLang } from '@/context/LangContext'
-import StackScroll from '@/components/StackScroll'
+import TechIcon from '@/components/TechIcon'
 
-const CATS = {
-  fr: [
-    { title: '◆ Frontend',      tags: ['React', 'Next.js', 'TailwindCSS', 'TypeScript'] },
-    { title: '◇ Backend',       tags: ['Node.js', 'Express.js', 'MongoDB', 'REST APIs'] },
-    { title: '○ Outils',        tags: ['Git / GitHub', 'Docker', 'Cybersécurité'] },
-  ],
-  en: [
-    { title: '◆ Frontend',      tags: ['React', 'Next.js', 'TailwindCSS', 'TypeScript'] },
-    { title: '◇ Backend',       tags: ['Node.js', 'Express.js', 'MongoDB', 'REST APIs'] },
-    { title: '○ Tools',         tags: ['Git / GitHub', 'Docker', 'Cybersécurité'] },
-  ],
-}
-
-const BARS = [
-  { name: 'JavaScript / TS', pct: 88 },
-  { name: 'React / Next.js',  pct: 85 },
-  { name: 'Node.js / Express',pct: 84 },
-  { name: 'MongoDB',          pct: 82 },
-  { name: 'REST APIs',        pct: 86 },
-  { name: 'Git / GitHub',     pct: 80 },
+const CATS = [
+  { icon: Code2,       fr: 'Frontend', en: 'Frontend', items: ['React', 'Next.js', 'TypeScript', 'TailwindCSS', 'Redux'] },
+  { icon: Database,    fr: 'Backend',  en: 'Backend',  items: ['Node.js', 'Express', 'MongoDB', 'REST APIs', 'JWT'] },
+  { icon: Wrench,      fr: 'Outils',   en: 'Tools',    items: ['Git', 'GitHub', 'Docker', 'Vercel'] },
+  { icon: ShieldCheck, fr: 'Sécurité', en: 'Security', items: ['JWT', 'api-security', 'cyber-basics'] },
 ]
 
-function BarRow({ name, pct }: { name: string; pct: number }) {
-  const fillRef = useRef<HTMLDivElement>(null)
-  const rowRef  = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    const el = rowRef.current
-    if (!el) return
-    const obs = new IntersectionObserver(([e]) => {
-      if (e.isIntersecting && fillRef.current) {
-        fillRef.current.style.width = pct + '%'
-        obs.disconnect()
-      }
-    }, { threshold: .3 })
-    obs.observe(el)
-    return () => obs.disconnect()
-  }, [pct])
-
-  return (
-    <div className="bar-row reveal" ref={rowRef}>
-      <div className="bar-head">
-        <span className="bar-name">{name}</span>
-        <span className="bar-pct">{pct}%</span>
-      </div>
-      <div className="prog-track">
-        <div className="prog-fill" ref={fillRef} />
-      </div>
-    </div>
-  )
+const LABELS: Record<string, { fr: string; en: string }> = {
+  'api-security': { fr: 'Sécurité des APIs',          en: 'API security' },
+  'cyber-basics': { fr: 'Bases en cybersécurité',     en: 'Cybersecurity basics' },
 }
 
 export default function Skills() {
   const { lang } = useLang()
-  const cats = CATS[lang]
+  const fr = lang === 'fr'
 
   return (
-    <section id="skills">
-      <div className="wrap">
-        <p className="s-label reveal">03 / {lang === 'fr' ? 'Compétences' : 'Skills'}</p>
-        <h2 className="s-title reveal">
-          {lang === 'fr' ? 'Mon ' : 'My '}<span className="acc">stack</span>
-        </h2>
-        <div className="acc-bar reveal" />
+    <section id="skills" className="wrap section">
+      <div className="section-head reveal">
+        <h2>{fr ? 'Compétences' : 'Skills'}</h2>
+        <p>03</p>
+      </div>
 
-        <div className="skills-grid">
-          {/* Categories + tags */}
-          <div>
-            {cats.map(c => (
-              <div key={c.title} className="skill-cat-card reveal">
-                <div className="skill-cat-title">
-                  <span className="ic">{c.title.split(' ')[0]}</span>
-                  {c.title.split(' ').slice(1).join(' ')}
-                </div>
-                <div className="tag-row">
-                  {c.tags.map(t => <span key={t} className="tag">{t}</span>)}
-                </div>
-              </div>
-            ))}
+      <div className="bento">
+        {CATS.map(c => (
+          <div key={c.en} className="tile hover reveal" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+              <span style={{ width: 36, height: 36, borderRadius: 10, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--accent-bg)', color: 'var(--accent)' }}>
+                <c.icon size={18} />
+              </span>
+              <p style={{ fontWeight: 600, fontSize: 16 }}>{c[lang]}</p>
+            </div>
+            <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 8 }}>
+              {c.items.map(item => (
+                <li key={item} style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 14, color: 'var(--text-2)' }}>
+                  <TechIcon name={item} size={16} /> {LABELS[item]?.[lang] ?? item}
+                </li>
+              ))}
+            </ul>
           </div>
-
-          {/* Progress bars */}
-          <div>
-            {BARS.map(b => <BarRow key={b.name} {...b} />)}
-          </div>
-        </div>
-
-        {/* Stack scroll — deux lignes de cards défilantes */}
-        <div className="reveal" style={{ marginTop: 56 }}>
-          <p className="s-label" style={{ marginBottom: 20 }}>
-            {lang === 'fr' ? '// Technologies' : '// Technologies'}
-          </p>
-          <StackScroll />
-        </div>
+        ))}
       </div>
     </section>
   )

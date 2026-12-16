@@ -1,106 +1,99 @@
 'use client'
 
-import { useState, useEffect } from 'react'
-import { X, ArrowUpRight } from 'lucide-react'
+import Image from 'next/image'
+import { ArrowUpRight } from 'lucide-react'
 import { useLang } from '@/context/LangContext'
-import { PROJECTS } from '@/lib/data'
+import { PROJECTS, Project } from '@/lib/data'
 
 const GitHubIcon = () => (
-  <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
-    <path d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61-.546-1.385-1.335-1.755-1.335-1.755-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 21.795 24 17.295 24 12c0-6.63-5.37-12-12-12"/>
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+    <path d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61-.546-1.385-1.335-1.755-1.335-1.755-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 21.795 24 17.295 24 12c0-6.63-5.37-12-12-12" />
   </svg>
 )
 
-function Modal({ p, lang, onClose }: { p: typeof PROJECTS[0]; lang: 'fr'|'en'; onClose: () => void }) {
-  const desc = lang === 'fr' ? p.descFr : p.descEn
+const STYLES = `
+.proj { display: flex; flex-direction: column; gap: 16px; }
+.proj-shot { position: relative; border-radius: 14px; overflow: hidden; background: var(--tile-2); border: 1px solid var(--line); aspect-ratio: 16/10; }
+.proj.big .proj-shot { aspect-ratio: 16/10; }
+.proj.big .t-title { font-size: 26px; }
+.proj.big .chips { margin-top: auto; }
+.proj.wide .proj-shot { aspect-ratio: 16/7; }
+@media (max-width: 560px) { .proj.wide .proj-shot { aspect-ratio: 16/10; } }
+.proj-shot img { transition: transform .6s cubic-bezier(.16,1,.3,1); }
+.proj:hover .proj-shot img { transform: scale(1.03); }
+.proj-bar { position: absolute; top: 0; left: 0; right: 0; height: 26px; display: flex; align-items: center; gap: 5px; padding: 0 10px; background: rgba(0,0,0,.25); }
+.proj-bar i { width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,.18); }
+.proj-mock { position: absolute; inset: 26px 0 0; display: flex; align-items: center; justify-content: center; font-size: 64px; font-weight: 700; letter-spacing: -.04em; }
+.proj-links { display: flex; flex-wrap: wrap; gap: 8px; }
+`
 
-  useEffect(() => {
-    const fn = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
-    window.addEventListener('keydown', fn)
-    return () => window.removeEventListener('keydown', fn)
-  }, [onClose])
-
+function Shot({ p }: { p: Project }) {
   return (
-    <div
-      style={{ position:'fixed', inset:0, zIndex:200, background:'rgba(0,0,0,.85)', display:'flex', alignItems:'center', justifyContent:'center', padding:24, backdropFilter:'blur(8px)' }}
-      onClick={onClose}
-    >
-      <div
-        style={{ background:'var(--bg-card-s)', border:'1px solid var(--border)', borderTop:'3px solid var(--accent)', padding:32, maxWidth:520, width:'100%', maxHeight:'85vh', overflowY:'auto', position:'relative' }}
-        onClick={e => e.stopPropagation()}
-      >
-        <button onClick={onClose} style={{ position:'absolute', top:16, right:16, background:'none', border:'none', color:'var(--text-muted)', cursor:'pointer' }}>
-          <X size={18} />
-        </button>
-        <p className="proj-num" style={{ marginBottom:8 }}>{lang==='fr'?'Projet':'Project'}</p>
-        <h2 style={{ fontFamily:'var(--font-syne),sans-serif', fontSize:24, fontWeight:700, marginBottom:16, color:'var(--text)' }}>{p.title}</h2>
-        <p style={{ color:'var(--text-2)', fontSize:14, lineHeight:1.8, marginBottom:24 }}>{desc}</p>
-        <div className="tag-row" style={{ marginBottom:24 }}>
-          {p.tags.map(t => <span key={t} className="tag">{t}</span>)}
-        </div>
-        <div style={{ display:'flex', gap:12, flexWrap:'wrap' }}>
-          <a href={p.github} target="_blank" rel="noreferrer" className="btn-o" style={{ fontSize:12, padding:'10px 20px' }}>
-            <GitHubIcon /> Code
-          </a>
-          <a href={p.live} target="_blank" rel="noreferrer" className="btn-proj" style={{ fontSize:12, padding:'10px 20px' }}>
-            <ArrowUpRight size={13} /> {lang==='fr'?'Voir le projet':'View project'}
-          </a>
-        </div>
-      </div>
+    <div className="proj-shot" style={{ background: `linear-gradient(135deg, ${p.color}26, ${p.color}08)` }}>
+      {p.image ? (
+        <Image src={p.image} alt={p.title} fill sizes="(max-width: 900px) 100vw, 560px" style={{ objectFit: 'cover', objectPosition: 'top' }} />
+      ) : (
+        <>
+          <div className="proj-bar"><i /><i /><i /></div>
+          <div className="proj-mock" style={{ color: p.color }}>{p.title.split(' ').map(w => w[0]).join('').slice(0, 2)}</div>
+        </>
+      )}
     </div>
   )
 }
 
+const hasLink = (url: string) => url && url !== '#'
+
 export default function Projects() {
   const { lang } = useLang()
-  const [selected, setSelected] = useState<typeof PROJECTS[0] | null>(null)
+  const fr = lang === 'fr'
+  // Projet phare d'abord, puis ceux qui ont un site en ligne
+  const score = (p: Project) => (p.featured ? 2 : 0) + (hasLink(p.live) ? 1 : 0)
+  const sorted = [...PROJECTS].sort((a, b) => score(b) - score(a))
 
   return (
-    <>
-      <section id="projects">
-        <div className="wrap">
-          <p className="s-label reveal">04 / {lang === 'fr' ? 'Réalisations' : 'Work'}</p>
-          <h2 className="s-title reveal">
-            {lang === 'fr' ? 'Mes ' : 'My '}<span className="acc">{lang === 'fr' ? 'projets' : 'projects'}</span>
-          </h2>
-          <div className="acc-bar reveal" />
+    <section id="projects" className="wrap section">
+      <style dangerouslySetInnerHTML={{ __html: STYLES }} />
+      <div className="section-head reveal">
+        <h2>{fr ? 'Projets' : 'Projects'}</h2>
+        <p>04</p>
+      </div>
 
-          <div className="proj-list">
-            {PROJECTS.map((p, i) => {
-              const desc = lang === 'fr' ? p.descFr : p.descEn
-              return (
-                <div key={p.id} className={`proj-item reveal ${i % 2 === 1 ? 'rev' : ''}`}>
-                  {/* Mock visual */}
-                  <div className="proj-mock" style={{ borderColor: `${p.color}33`, borderTop:`3px solid ${p.color}` }}>
-                    <span style={{ color: p.color, opacity:.15, fontSize:72, fontFamily:'var(--font-syne)',fontWeight:900 }}>
-                      0{i+1}
-                    </span>
-                  </div>
-                  {/* Info */}
-                  <div className="proj-info">
-                    <div className="proj-num">{lang==='fr'?'Projet':'Project'} 0{i+1}</div>
-                    <div className="proj-name">{p.title}</div>
-                    <blockquote className="proj-quote">{desc}</blockquote>
-                    <div className="tag-row">
-                      {p.tags.map(t => <span key={t} className="tag">{t}</span>)}
-                    </div>
-                    <div className="proj-btns">
-                      <button className="btn-proj" onClick={() => setSelected(p)}>
-                        {lang==='fr'?'Voir les détails':'View details'} ↗
-                      </button>
-                      <a href={p.github} target="_blank" rel="noreferrer" className="btn-o" style={{ fontSize:12, padding:'10px 20px' }}>
-                        <GitHubIcon /> GitHub
-                      </a>
-                    </div>
-                  </div>
+      <div className="bento">
+        {sorted.map((p, i) => {
+          const big = !!p.featured
+          // 1er = grande tuile, 2e = tuile large, les autres = tuiles simples
+          const wide = !big && i === 1
+          const span = big ? 'c2 r2 big' : wide ? 'c2 wide' : ''
+          return (
+            <article key={p.id} className={`tile hover proj reveal ${span}`}>
+              <Shot p={p} />
+              <div>
+                {big && <p className="eyebrow" style={{ color: 'var(--accent)', marginBottom: 6 }}>{fr ? 'Projet phare' : 'Featured'}</p>}
+                <h3 className="t-title">{p.title}</h3>
+                <p className="muted" style={{ fontSize: 14, marginTop: 6 }}>{fr ? p.descFr : p.descEn}</p>
+              </div>
+              <div className="chips">
+                {p.tags.map(tag => <span key={tag} className="chip">{tag}</span>)}
+              </div>
+              {(hasLink(p.live) || hasLink(p.github)) && (
+                <div className="proj-links">
+                  {hasLink(p.live) && (
+                    <a href={p.live} target="_blank" rel="noreferrer" className="btn btn-primary btn-sm">
+                      {fr ? 'Voir le site' : 'Live site'} <ArrowUpRight size={14} />
+                    </a>
+                  )}
+                  {hasLink(p.github) && (
+                    <a href={p.github} target="_blank" rel="noreferrer" className="btn btn-ghost btn-sm">
+                      <GitHubIcon /> Code
+                    </a>
+                  )}
                 </div>
-              )
-            })}
-          </div>
-        </div>
-      </section>
-
-      {selected && <Modal p={selected} lang={lang} onClose={() => setSelected(null)} />}
-    </>
+              )}
+            </article>
+          )
+        })}
+      </div>
+    </section>
   )
 }

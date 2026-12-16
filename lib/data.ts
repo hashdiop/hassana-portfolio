@@ -11,8 +11,10 @@ export interface Project {
   descEn: string
   tags: string[]
   color: string
-  github: string
-  live: string
+  github: string            // '#' = pas encore de lien (bouton caché)
+  live: string              // '#' = pas encore de lien (bouton caché)
+  image?: string            // capture d'écran dans /public, ex. '/projects/locges.png'
+  featured?: boolean        // projet phare : grande tuile
 }
 
 export interface Certification {
@@ -115,6 +117,8 @@ export const PROJECTS: Project[] = [
     color: '#4f8ef7',
     github: '#',
     live: 'https://locges-v1.vercel.app/',
+    image: '/projects/locges.png',
+    featured: true,
   },
   {
     id: 3,
@@ -135,6 +139,7 @@ export const PROJECTS: Project[] = [
     color: '#bf9b4b',
     github: '#',
     live: 'https://my-restaurant-kappa-livid.vercel.app/',
+    image: '/projects/my-restaurant.png',
   },
 ]
 

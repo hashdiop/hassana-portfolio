@@ -1,174 +1,128 @@
 'use client'
 
-import { useState, useEffect } from 'react'
-import { useRouter } from 'next/navigation'
-import { Paintbrush } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { Menu, Paintbrush, X } from 'lucide-react'
 import { useLang } from '@/context/LangContext'
 import { useAccent } from '@/context/AccentContext'
+import ChdMark from '@/components/ChdMark'
 
 const LINKS = [
-  { label: { fr: 'À propos',    en: 'About'    }, href: '#about'    },
-  { label: { fr: 'Services',    en: 'Services' }, href: '#services' },
-  { label: { fr: 'Compétences', en: 'Skills'   }, href: '#skills'   },
-  { label: { fr: 'Projets',     en: 'Projects' }, href: '#projects' },
+  { href: '#about',    fr: 'À propos',    en: 'About'    },
+  { href: '#services', fr: 'Services',    en: 'Services' },
+  { href: '#skills',   fr: 'Compétences', en: 'Skills'   },
+  { href: '#projects', fr: 'Projets',     en: 'Projects' },
 ]
 
-function ChdMark() {
-  return (
-    <svg width="22" height="22" viewBox="0 0 90 90" fill="none">
-      <polyline points="50,18 18,18 18,72 50,72" stroke="var(--accent)" strokeWidth="8" strokeLinecap="butt" strokeLinejoin="miter"/>
-      <line x1="56" y1="18" x2="56" y2="72" stroke="var(--accent)" strokeWidth="8" strokeLinecap="butt"/>
-      <path d="M63 18 Q81 18 81 45 Q81 72 63 72" stroke="var(--accent)" strokeWidth="8" fill="none" strokeLinecap="butt"/>
-      <line x1="56" y1="45" x2="70" y2="45" stroke="var(--accent)" strokeWidth="7" strokeLinecap="butt"/>
-      <rect x="69" y="61" width="12" height="10" fill="var(--accent)"/>
-    </svg>
-  )
+const STYLES = `
+.nav-shell { position: fixed; top: 14px; left: 0; right: 0; z-index: 100; display: flex; justify-content: center; padding: 0 14px; pointer-events: none; }
+.nav-pill {
+  pointer-events: auto; display: flex; align-items: center; gap: 4px;
+  padding: 6px; border-radius: 999px;
+  background: rgba(23,24,29,.72); border: 1px solid var(--line);
+  backdrop-filter: blur(16px) saturate(1.4); -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  transition: box-shadow .3s, border-color .3s;
 }
+.nav-pill.scrolled { border-color: var(--line-2); box-shadow: 0 10px 40px rgba(0,0,0,.45); }
+.nav-logo { display: flex; align-items: center; gap: 8px; padding: 0 12px 0 8px; height: 36px; font-weight: 600; letter-spacing: .02em; }
+.nav-link { height: 36px; padding: 0 14px; display: inline-flex; align-items: center; border-radius: 999px; font-size: 14px; color: var(--text-2); transition: color .2s, background .2s; }
+.nav-link:hover { color: var(--text); background: rgba(255,255,255,.06); }
+.nav-cta { height: 36px; padding: 0 16px; display: inline-flex; align-items: center; border-radius: 999px; font-size: 14px; font-weight: 500; background: var(--accent); color: #0a0a0a; transition: background .2s; }
+.nav-cta:hover { background: var(--accent-hover); }
+.nav-sep { width: 1px; height: 20px; background: var(--line-2); margin: 0 4px; }
+.nav-icon { width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; color: var(--text-2); transition: color .2s, background .2s; }
+.nav-icon:hover { color: var(--text); background: rgba(255,255,255,.06); }
+.nav-lang { display: flex; padding: 3px; border-radius: 999px; background: rgba(255,255,255,.05); }
+.nav-lang button { height: 30px; padding: 0 10px; border-radius: 999px; font-size: 12px; font-weight: 500; color: var(--text-3); transition: color .2s, background .2s; }
+.nav-lang button.on { background: var(--tile-2); color: var(--text); }
+.nav-desktop { display: flex; align-items: center; gap: 2px; }
+.nav-burger { display: none; }
+.nav-sheet {
+  pointer-events: auto; position: absolute; top: 60px; left: 14px; right: 14px;
+  display: flex; flex-direction: column; gap: 4px; padding: 8px; border-radius: 22px;
+  background: rgba(23,24,29,.95); border: 1px solid var(--line-2);
+  backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+  animation: sheet-in .25s cubic-bezier(.16,1,.3,1);
+}
+.nav-sheet a { padding: 14px 16px; border-radius: 14px; font-size: 16px; }
+.nav-sheet a:hover { background: rgba(255,255,255,.06); }
+@keyframes sheet-in { from { opacity: 0; transform: translateY(-8px); } }
+@media (max-width: 820px) {
+  .nav-desktop { display: none; }
+  .nav-burger { display: inline-flex; }
+  .nav-pill { width: 100%; justify-content: space-between; }
+}
+`
 
-function LangToggle({ lang, setLang }: { lang: 'fr'|'en'; setLang: (l: 'fr'|'en') => void }) {
-  return (
-    <div style={{ display:'flex', overflow:'hidden', border:'1px solid var(--border)', flexShrink:0 }}>
-      {(['fr','en'] as const).map(l => (
-        <button key={l} onClick={() => setLang(l)}
-          style={{
-            fontFamily:'var(--font-space-mono),monospace', fontSize:9, letterSpacing:1,
-            padding:'5px 9px', border:'none', cursor:'pointer',
-            background: lang === l ? 'var(--accent)' : 'transparent',
-            color: lang === l ? '#000' : 'var(--text-2)',
-            fontWeight: lang === l ? 700 : 400,
-          }}>
+export default function Navbar() {
+  const { lang, setLang } = useLang()
+  const { openPicker } = useAccent()
+  const [open, setOpen] = useState(false)
+  const [scrolled, setScrolled] = useState(false)
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 20)
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
+
+  const go = (href: string) => (e: React.MouseEvent) => {
+    e.preventDefault()
+    setOpen(false)
+    document.querySelector(href)?.scrollIntoView({ behavior: 'smooth' })
+  }
+
+  const langToggle = (
+    <div className="nav-lang" role="group" aria-label="Langue">
+      {(['fr', 'en'] as const).map(l => (
+        <button key={l} className={lang === l ? 'on' : ''} onClick={() => setLang(l)} aria-pressed={lang === l}>
           {l.toUpperCase()}
         </button>
       ))}
     </div>
   )
-}
 
-function PaletteBtn({ openPicker }: { openPicker: () => void }) {
-  return (
-    <button
-      onClick={openPicker}
-      title="Changer le thème"
-      style={{
-        position: 'relative',
-        width: 34, height: 34,
-        background: 'none', border: '1px solid var(--border)',
-        display: 'flex', alignItems: 'center', justifyContent: 'center',
-        cursor: 'pointer', transition: 'border-color .2s, background .2s',
-        padding: 0, flexShrink: 0,
-      }}
-      onMouseEnter={e => {
-        e.currentTarget.style.borderColor = 'var(--accent)'
-        e.currentTarget.style.background  = 'var(--accent-bg)'
-      }}
-      onMouseLeave={e => {
-        e.currentTarget.style.borderColor = 'var(--border)'
-        e.currentTarget.style.background  = 'none'
-      }}
-    >
-      <Paintbrush size={14} color="var(--accent)" strokeWidth={1.8} />
-      {/* Petit indicateur de couleur active */}
-      <div style={{
-        position: 'absolute', bottom: 5, right: 5,
-        width: 5, height: 5, borderRadius: '50%',
-        background: 'var(--accent)',
-        boxShadow: '0 0 4px var(--accent)',
-      }} />
+  const themeBtn = (
+    <button className="nav-icon" onClick={openPicker} aria-label={lang === 'fr' ? 'Changer la couleur' : 'Change color'} title={lang === 'fr' ? 'Changer la couleur' : 'Change color'}>
+      <Paintbrush size={16} />
     </button>
   )
-}
-
-export default function Navbar() {
-  const router              = useRouter()
-  const { lang, setLang }   = useLang()
-  const { needsPick, openPicker } = useAccent()
-  const [menu, setMenu]       = useState(false)
-  const [closing, setClosing] = useState(false)
-  const [scrolled, setScrolled] = useState(false)
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 20)
-    window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
-  }, [])
-
-  const closeMenu = () => {
-    setClosing(true)
-    setTimeout(() => { setMenu(false); setClosing(false) }, 280)
-  }
-
-  const navigate = (href: string) => {
-    closeMenu()
-    setTimeout(() => {
-      const el = document.querySelector(href)
-      if (el) el.scrollIntoView({ behavior:'smooth' })
-      else router.push('/' + href)
-    }, 200)
-  }
-
-  if (needsPick) return null
 
   return (
-    <>
-      <nav className="chd-nav"
-        style={{ borderBottomColor: scrolled ? 'var(--border)' : 'transparent' }}>
+    <header className="nav-shell">
+      <style dangerouslySetInnerHTML={{ __html: STYLES }} />
+      <nav className={`nav-pill ${scrolled ? 'scrolled' : ''}`}>
+        <a href="#hero" className="nav-logo" onClick={go('#hero')} aria-label="CHD — haut de page">
+          <ChdMark size={22} /> CHD
+        </a>
 
-        {/* Logo */}
-        <button className="nav-logo"
-          onClick={() => window.scrollTo({ top:0, behavior:'smooth' })}>
-          <div className="nav-logo-box"><ChdMark /></div>
-          CHD
-        </button>
-
-        {/* ── Desktop : liens + lang + palette ── */}
-        <ul className="nav-links">
+        <div className="nav-desktop">
           {LINKS.map(l => (
-            <li key={l.href}>
-              <a href={l.href} onClick={e => { e.preventDefault(); navigate(l.href) }}>
-                {lang === 'fr' ? l.label.fr : l.label.en}
-              </a>
-            </li>
+            <a key={l.href} href={l.href} className="nav-link" onClick={go(l.href)}>{l[lang]}</a>
           ))}
-          <li>
-            <a href="#contact" className="nav-cta"
-              onClick={e => { e.preventDefault(); navigate('#contact') }}>
-              Contact
-            </a>
-          </li>
-          <li><LangToggle lang={lang} setLang={setLang} /></li>
-          <li><PaletteBtn openPicker={openPicker} /></li>
-        </ul>
+          <span className="nav-sep" />
+          {langToggle}
+          {themeBtn}
+          <a href="#contact" className="nav-cta" onClick={go('#contact')}>Contact</a>
+        </div>
 
-        {/* ── Mobile : lang + palette toujours visibles + hamburger ── */}
-        <div className="nav-mobile-controls">
-          <LangToggle lang={lang} setLang={setLang} />
-          <PaletteBtn openPicker={openPicker} />
-          <button
-            className={`nav-hamburger ${menu ? 'open' : ''}`}
-            onClick={() => menu ? closeMenu() : setMenu(true)}
-            aria-label="Menu"
-          >
-            <span /><span /><span />
+        <div className="nav-burger" style={{ alignItems: 'center', gap: 4 }}>
+          {langToggle}
+          {themeBtn}
+          <button className="nav-icon" onClick={() => setOpen(o => !o)} aria-label="Menu" aria-expanded={open}>
+            {open ? <X size={18} /> : <Menu size={18} />}
           </button>
         </div>
       </nav>
 
-      {/* ── Menu mobile : sections uniquement, animé ── */}
-      {menu && (
-        <nav className="nav-mobile"
-          style={{ animation: closing ? 'menu-out .28s cubic-bezier(.4,0,1,1) forwards' : undefined }}>
+      {open && (
+        <div className="nav-sheet">
           {LINKS.map(l => (
-            <a key={l.href} href={l.href}
-              onClick={e => { e.preventDefault(); navigate(l.href) }}>
-              {lang === 'fr' ? l.label.fr : l.label.en}
-            </a>
+            <a key={l.href} href={l.href} onClick={go(l.href)}>{l[lang]}</a>
           ))}
-          <a href="#contact"
-            onClick={e => { e.preventDefault(); navigate('#contact') }}>
-            Contact
-          </a>
-        </nav>
+          <a href="#contact" onClick={go('#contact')} style={{ color: 'var(--accent)' }}>Contact</a>
+        </div>
       )}
-    </>
+    </header>
   )
 }

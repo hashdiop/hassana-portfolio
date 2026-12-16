@@ -114,24 +114,30 @@ export default function Loader() {
     const ANIM_END = 3800   // durée minimale du loader
     const PAUSE    = 900    // pause après animation avant fade-out
     const start = Date.now()
+    // Timers annulés au nettoyage : sinon un timer programmé avant que
+    // needsPick passe à true ferme le loader par-dessus le sélecteur.
+    const timers: ReturnType<typeof setTimeout>[] = []
 
     const proceed = () => {
       const wait = Math.max(0, ANIM_END - (Date.now() - start)) + PAUSE
-      setTimeout(() => {
+      timers.push(setTimeout(() => {
         if (needsPick) {
           setPhase('pick')
         } else {
           // Déclencher les animations Hero pendant le fade-out du loader
           document.body.classList.add('hero-ready')
           setPhase('out')
-          setTimeout(() => setPhase('done'), 900)
+          timers.push(setTimeout(() => setPhase('done'), 900))
         }
-      }, wait)
+      }, wait))
     }
 
     if (document.readyState === 'complete') proceed()
     else window.addEventListener('load', proceed, { once: true })
-    return () => window.removeEventListener('load', proceed)
+    return () => {
+      window.removeEventListener('load', proceed)
+      timers.forEach(clearTimeout)
+    }
   }, [needsPick])
 
   // Prévisualisation au survol

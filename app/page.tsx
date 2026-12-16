@@ -46,8 +46,8 @@ export default function Page() {
             url:        'https://www.hashpro.tech',
             jobTitle:   'Développeur MERN Fullstack',
             sameAs: [
-              'https://github.com/',
-              'https://linkedin.com/in/',
+              'https://github.com/hashdiop',
+              'https://www.linkedin.com/in/cheikh-hassana-diop-9a94b63a0',
             ],
             address: {
               '@type':         'PostalAddress',

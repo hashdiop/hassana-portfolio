@@ -80,8 +80,8 @@ export default function Contact() {
               </div>
             ))}
             <div className="socials reveal">
-              <a href="https://github.com/" target="_blank" rel="noreferrer" className="social">GitHub ↗</a>
-              <a href="https://linkedin.com/in/" target="_blank" rel="noreferrer" className="social">LinkedIn ↗</a>
+              <a href="https://github.com/hashdiop" target="_blank" rel="noreferrer" className="social">GitHub ↗</a>
+              <a href="https://www.linkedin.com/in/cheikh-hassana-diop-9a94b63a0" target="_blank" rel="noreferrer" className="social">LinkedIn ↗</a>
             </div>
           </div>
 

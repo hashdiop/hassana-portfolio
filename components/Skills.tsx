@@ -3,6 +3,8 @@
 import { Code2, Database, Wrench, ShieldCheck } from 'lucide-react'
 import { useLang } from '@/context/LangContext'
 import TechIcon from '@/components/TechIcon'
+import { motion } from 'motion/react'
+import { Grid, SectionHead, tileVariants, tileHover } from '@/components/Motion'
 
 const CATS = [
   { icon: Code2,       fr: 'Frontend', en: 'Frontend', items: ['React', 'Next.js', 'TypeScript', 'TailwindCSS', 'Redux'] },
@@ -22,30 +24,27 @@ export default function Skills() {
 
   return (
     <section id="skills" className="wrap section">
-      <div className="section-head reveal">
-        <h2>{fr ? 'Compétences' : 'Skills'}</h2>
-        <p>03</p>
-      </div>
+      <SectionHead title={fr ? 'Compétences' : 'Skills'} num="03" />
 
-      <div className="bento">
+      <Grid>
         {CATS.map(c => (
-          <div key={c.en} className="tile hover reveal" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+          <motion.div key={c.en} variants={tileVariants} whileHover={tileHover} className="tile hover" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-              <span style={{ width: 36, height: 36, borderRadius: 10, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--accent-bg)', color: 'var(--accent)' }}>
+              <span style={{ width: 36, height: 36, borderRadius: 10, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--accent-bg)', color: 'var(--accent-text)' }}>
                 <c.icon size={18} />
               </span>
               <p style={{ fontWeight: 600, fontSize: 16 }}>{c[lang]}</p>
             </div>
             <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 8 }}>
               {c.items.map(item => (
-                <li key={item} style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 14, color: 'var(--text-2)' }}>
+                <li key={item} style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 15, color: 'var(--text-2)' }}>
                   <TechIcon name={item} size={16} /> {LABELS[item]?.[lang] ?? item}
                 </li>
               ))}
             </ul>
-          </div>
+          </motion.div>
         ))}
-      </div>
+      </Grid>
     </section>
   )
 }

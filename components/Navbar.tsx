@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { Menu, Moon, Sun, X } from 'lucide-react'
 import { useLang } from '@/context/LangContext'
 import { useTheme } from '@/context/ThemeContext'
+import { motion, AnimatePresence } from 'motion/react'
 import ChdMark from '@/components/ChdMark'
 
 const LINKS = [
@@ -33,7 +34,9 @@ const STYLES = `
 .nav-icon:hover { color: var(--text); background: var(--hover); }
 .nav-lang { display: flex; padding: 3px; border-radius: 999px; background: var(--hover); }
 .nav-lang button { height: 30px; padding: 0 10px; border-radius: 999px; font-size: 12px; font-weight: 500; color: var(--text-3); transition: color .2s, background .2s; }
-.nav-lang button.on { background: var(--tile-2); color: var(--text); }
+.nav-lang button.on { color: var(--text); }
+.nav-lang { isolation: isolate; }
+.nav-desktop { isolation: isolate; }
 .nav-desktop { display: flex; align-items: center; gap: 2px; }
 .nav-burger { display: none; }
 .nav-sheet {
@@ -41,11 +44,16 @@ const STYLES = `
   display: flex; flex-direction: column; gap: 4px; padding: 8px; border-radius: 22px;
   background: var(--glass-2); border: 1px solid var(--line-2); box-shadow: var(--shadow);
   backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
-  animation: sheet-in .25s cubic-bezier(.16,1,.3,1);
+
 }
 .nav-sheet a { padding: 14px 16px; border-radius: 14px; font-size: 16px; }
 .nav-sheet a:hover { background: var(--hover); }
-@keyframes sheet-in { from { opacity: 0; transform: translateY(-8px); } }
+.nav-link { position: relative; }
+.nav-link.active { color: var(--text); }
+.nav-active { position: absolute; inset: 0; border-radius: 999px; background: var(--hover); z-index: -1; }
+.nav-lang button { position: relative; }
+.nav-lang-bg { position: absolute; inset: 0; border-radius: 999px; background: var(--tile-2); box-shadow: var(--tile-shadow); z-index: -1; }
+
 @media (max-width: 820px) {
   .nav-desktop { display: none; }
   .nav-burger { display: inline-flex; }
@@ -58,6 +66,7 @@ export default function Navbar() {
   const { mode, toggle } = useTheme()
   const [open, setOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
+  const [active, setActive] = useState('')
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 20)
@@ -66,16 +75,31 @@ export default function Navbar() {
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
+  // Section visible au milieu de l'écran → lien actif dans la navbar
+  useEffect(() => {
+    const ids = [...LINKS.map(l => l.href.slice(1)), 'contact']
+    const obs = new IntersectionObserver(
+      entries => entries.forEach(e => { if (e.isIntersecting) setActive('#' + e.target.id) }),
+      { rootMargin: '-45% 0px -50% 0px' },
+    )
+    ids.forEach(id => { const el = document.getElementById(id); if (el) obs.observe(el) })
+    const hero = document.getElementById('hero')
+    const heroObs = new IntersectionObserver(([e]) => { if (e.isIntersecting) setActive('') }, { rootMargin: '-45% 0px -50% 0px' })
+    if (hero) heroObs.observe(hero)
+    return () => { obs.disconnect(); heroObs.disconnect() }
+  }, [])
+
   const go = (href: string) => (e: React.MouseEvent) => {
     e.preventDefault()
     setOpen(false)
     document.querySelector(href)?.scrollIntoView({ behavior: 'smooth' })
   }
 
-  const langToggle = (
+  const langToggle = (id: string) => (
     <div className="nav-lang" role="group" aria-label="Langue">
       {(['fr', 'en'] as const).map(l => (
         <button key={l} className={lang === l ? 'on' : ''} onClick={() => setLang(l)} aria-pressed={lang === l}>
+          {lang === l && <motion.span layoutId={`lang-${id}`} className="nav-lang-bg" transition={{ type: 'spring', stiffness: 500, damping: 35 }} />}
           {l.toUpperCase()}
         </button>
       ))}
@@ -88,45 +112,81 @@ export default function Navbar() {
     : (toLight ? 'Switch to light mode' : 'Switch to dark mode')
   const themeBtn = (
     <button className="nav-icon" onClick={toggle} aria-label={themeLabel} title={themeLabel}>
-      {toLight ? <Sun size={17} /> : <Moon size={17} />}
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.span
+          key={mode}
+          style={{ display: 'inline-flex' }}
+          initial={{ rotate: -90, scale: 0.5, opacity: 0 }}
+          animate={{ rotate: 0, scale: 1, opacity: 1 }}
+          exit={{ rotate: 90, scale: 0.5, opacity: 0 }}
+          transition={{ duration: 0.2 }}
+        >
+          {toLight ? <Sun size={17} /> : <Moon size={17} />}
+        </motion.span>
+      </AnimatePresence>
     </button>
   )
 
   return (
     <header className="nav-shell">
       <style dangerouslySetInnerHTML={{ __html: STYLES }} />
-      <nav className={`nav-pill ${scrolled ? 'scrolled' : ''}`}>
+      <motion.nav
+        className={`nav-pill ${scrolled ? 'scrolled' : ''}`}
+        initial={{ y: -24, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+      >
         <a href="#hero" className="nav-logo" onClick={go('#hero')} aria-label="CHD — haut de page">
           <ChdMark size={22} /> CHD
         </a>
 
         <div className="nav-desktop">
           {LINKS.map(l => (
-            <a key={l.href} href={l.href} className="nav-link" onClick={go(l.href)}>{l[lang]}</a>
+            <a key={l.href} href={l.href} className={`nav-link ${active === l.href ? 'active' : ''}`} onClick={go(l.href)} aria-current={active === l.href ? 'true' : undefined}>
+              {active === l.href && <motion.span layoutId="nav-active" className="nav-active" transition={{ type: 'spring', stiffness: 400, damping: 32 }} />}
+              {l[lang]}
+            </a>
           ))}
           <span className="nav-sep" />
-          {langToggle}
+          {langToggle('desk')}
           {themeBtn}
-          <a href="#contact" className="nav-cta" onClick={go('#contact')}>Contact</a>
+          <motion.a href="#contact" className="nav-cta" onClick={go('#contact')} whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.96 }}>Contact</motion.a>
         </div>
 
         <div className="nav-burger" style={{ alignItems: 'center', gap: 4 }}>
-          {langToggle}
+          {langToggle('mob')}
           {themeBtn}
           <button className="nav-icon" onClick={() => setOpen(o => !o)} aria-label="Menu" aria-expanded={open}>
             {open ? <X size={18} /> : <Menu size={18} />}
           </button>
         </div>
-      </nav>
+      </motion.nav>
 
-      {open && (
-        <div className="nav-sheet">
-          {LINKS.map(l => (
-            <a key={l.href} href={l.href} onClick={go(l.href)}>{l[lang]}</a>
-          ))}
-          <a href="#contact" onClick={go('#contact')} style={{ color: 'var(--accent)' }}>Contact</a>
-        </div>
-      )}
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            className="nav-sheet"
+            initial={{ opacity: 0, y: -10, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -10, scale: 0.98 }}
+            transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+          >
+            {[...LINKS, { href: '#contact', fr: 'Contact', en: 'Contact' }].map((l, i) => (
+              <motion.a
+                key={l.href}
+                href={l.href}
+                onClick={go(l.href)}
+                initial={{ opacity: 0, x: -8 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: 0.04 * i }}
+                style={l.href === '#contact' ? { color: 'var(--accent-text)' } : undefined}
+              >
+                {l[lang]}
+              </motion.a>
+            ))}
+          </motion.div>
+        )}
+      </AnimatePresence>
     </header>
   )
 }

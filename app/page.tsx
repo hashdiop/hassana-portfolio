@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect } from 'react'
+import { MotionConfig } from 'motion/react'
 import ScrollToTop   from '@/components/ScrollToTop'
 import Navbar        from '@/components/Navbar'
 import Hero          from '@/components/Hero'
@@ -12,23 +12,6 @@ import Contact       from '@/components/Contact'
 import Footer        from '@/components/Footer'
 
 export default function Page() {
-  // Scroll reveal — add .in class when element enters viewport
-  useEffect(() => {
-    const obs = new IntersectionObserver(
-      entries => {
-        entries.forEach((e, i) => {
-          if (e.isIntersecting) {
-            setTimeout(() => e.target.classList.add('in'), i * 70)
-            obs.unobserve(e.target)
-          }
-        })
-      },
-      { threshold: 0.1 }
-    )
-    document.querySelectorAll('.reveal').forEach(el => obs.observe(el))
-    return () => obs.disconnect()
-  }, [])
-
   return (
     <>
       {/* ── JSON-LD Structured Data ── */}
@@ -67,17 +50,20 @@ export default function Page() {
         ]) }}
       />
 
-      <ScrollToTop />
-      <Navbar />
-      <main>
-        <Hero />
-        <About />
-        <Services />
-        <Skills />
-        <Projects />
-        <Contact />
-      </main>
-      <Footer />
+      {/* reducedMotion="user" : animations coupées si l'appareil demande moins de mouvement */}
+      <MotionConfig reducedMotion="user">
+        <ScrollToTop />
+        <Navbar />
+        <main>
+          <Hero />
+          <About />
+          <Services />
+          <Skills />
+          <Projects />
+          <Contact />
+        </main>
+        <Footer />
+      </MotionConfig>
     </>
   )
 }

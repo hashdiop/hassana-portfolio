@@ -3,6 +3,8 @@
 import { useState, useEffect } from 'react'
 import { ArrowUpRight, Check, Copy, Loader2, Mail, Phone } from 'lucide-react'
 import { useLang } from '@/context/LangContext'
+import { motion, AnimatePresence } from 'motion/react'
+import { Grid, SectionHead, tileVariants, tileHover } from '@/components/Motion'
 
 const EMAIL      = 'hashdiop97@gmail.com'
 const PHONE      = '+221 78 192 63 37'
@@ -57,83 +59,101 @@ export default function Contact() {
     setErr(''); setForm(f => ({ ...f, [k]: e.target.value }))
   }
 
+  const swap = { initial: { opacity: 0, y: 8 }, animate: { opacity: 1, y: 0 }, exit: { opacity: 0, y: -8 }, transition: { duration: 0.25 } }
+
   return (
     <section id="contact" className="wrap section">
-      <div className="section-head reveal">
-        <h2>Contact</h2>
-        <p>05</p>
-      </div>
+      <SectionHead title="Contact" num="05" />
 
-      <div className="bento">
+      <Grid>
         {/* Formulaire */}
-        <div className="tile accent c2 r2 reveal" style={{ padding: 32 }}>
+        <motion.div variants={tileVariants} className="tile accent c2 r2" style={{ padding: 32 }}>
           <p className="eyebrow">{fr ? 'Un projet en tête ?' : 'A project in mind?'}</p>
           <h3 style={{ fontSize: 'clamp(26px,3.2vw,34px)', fontWeight: 600, letterSpacing: '-.03em', lineHeight: 1.1, margin: '10px 0 20px' }}>
             {fr ? 'Travaillons ensemble.' : "Let's work together."}
           </h3>
 
-          {status === 'sent' ? (
-            <div role="status" style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '18px 0' }}>
-              <span style={{ width: 40, height: 40, borderRadius: '50%', background: 'var(--on-accent)', color: 'var(--accent)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Check size={20} /></span>
-              <div>
-                <p style={{ fontWeight: 600 }}>{fr ? 'Message envoyé' : 'Message sent'}</p>
-                <p className="muted" style={{ fontSize: 14 }}>{fr ? 'Je vous réponds sous 24 h.' : "I'll reply within 24h."}</p>
-              </div>
-            </div>
-          ) : (
-            <form onSubmit={submit} noValidate style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 12 }}>
-                <div className="field">
-                  <label htmlFor="c-name">{fr ? 'Nom' : 'Name'}</label>
-                  <input id="c-name" className="input" placeholder={fr ? 'Votre nom' : 'Your name'} value={form.name} onChange={set('name')} disabled={status === 'sending'} />
+          <AnimatePresence mode="wait" initial={false}>
+            {status === 'sent' ? (
+              <motion.div key="sent" {...swap} role="status" style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '18px 0' }}>
+                <motion.span
+                  initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 400, damping: 15 }}
+                  style={{ width: 40, height: 40, borderRadius: '50%', background: 'var(--accent)', color: 'var(--on-accent)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+                >
+                  <Check size={20} />
+                </motion.span>
+                <div>
+                  <p style={{ fontWeight: 600 }}>{fr ? 'Message envoyé' : 'Message sent'}</p>
+                  <p className="muted" style={{ fontSize: 14.5 }}>{fr ? 'Je vous réponds sous 24 h.' : "I'll reply within 24h."}</p>
+                </div>
+              </motion.div>
+            ) : (
+              <motion.form key="form" {...swap} onSubmit={submit} noValidate style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 12 }}>
+                  <div className="field">
+                    <label htmlFor="c-name">{fr ? 'Nom' : 'Name'}</label>
+                    <input id="c-name" className="input" placeholder={fr ? 'Votre nom' : 'Your name'} value={form.name} onChange={set('name')} disabled={status === 'sending'} />
+                  </div>
+                  <div className="field">
+                    <label htmlFor="c-mail">Email</label>
+                    <input id="c-mail" type="email" className="input" placeholder="nom@exemple.com" value={form.email} onChange={set('email')} disabled={status === 'sending'} />
+                  </div>
                 </div>
                 <div className="field">
-                  <label htmlFor="c-mail">Email</label>
-                  <input id="c-mail" type="email" className="input" placeholder="nom@exemple.com" value={form.email} onChange={set('email')} disabled={status === 'sending'} />
+                  <label htmlFor="c-msg">Message</label>
+                  <textarea id="c-msg" className="input" placeholder={fr ? 'Décrivez votre projet en quelques lignes…' : 'Describe your project in a few lines…'} value={form.msg} onChange={set('msg')} disabled={status === 'sending'} />
                 </div>
-              </div>
-              <div className="field">
-                <label htmlFor="c-msg">Message</label>
-                <textarea id="c-msg" className="input" placeholder={fr ? 'Décrivez votre projet en quelques lignes…' : 'Describe your project in a few lines…'} value={form.msg} onChange={set('msg')} disabled={status === 'sending'} />
-              </div>
-              {err && <p role="alert" className="form-error">{err}</p>}
-              {status === 'error' && <p role="alert" className="form-error">{fr ? `Échec de l'envoi. Écrivez-moi à ${EMAIL}.` : `Sending failed. Email me at ${EMAIL}.`}</p>}
-              <div>
-                <button type="submit" className="btn btn-dark" disabled={status === 'sending'} style={{ opacity: status === 'sending' ? .7 : 1 }}>
-                  {status === 'sending' ? <Loader2 size={16} className="animate-spin" /> : null}
-                  {fr ? 'Envoyer' : 'Send'} <ArrowUpRight size={16} />
-                </button>
-              </div>
-            </form>
-          )}
-        </div>
+                {err && <p role="alert" className="form-error">{err}</p>}
+                {status === 'error' && <p role="alert" className="form-error">{fr ? `Échec de l'envoi. Écrivez-moi à ${EMAIL}.` : `Sending failed. Email me at ${EMAIL}.`}</p>}
+                <div>
+                  <motion.button
+                    type="submit" className="btn btn-primary" disabled={status === 'sending'}
+                    style={{ opacity: status === 'sending' ? .7 : 1 }}
+                    whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}
+                  >
+                    {status === 'sending' ? <Loader2 size={16} className="animate-spin" /> : null}
+                    {fr ? 'Envoyer' : 'Send'} <ArrowUpRight size={16} />
+                  </motion.button>
+                </div>
+              </motion.form>
+            )}
+          </AnimatePresence>
+        </motion.div>
 
         {/* Email */}
-        <div className="tile c2 reveal" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
+        <motion.div variants={tileVariants} className="tile c2" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
-            <span style={{ width: 42, height: 42, borderRadius: 12, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--accent-bg)', color: 'var(--accent)', flexShrink: 0 }}><Mail size={20} /></span>
+            <span style={{ width: 42, height: 42, borderRadius: 12, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--accent-bg)', color: 'var(--accent-text)', flexShrink: 0 }}><Mail size={20} /></span>
             <div style={{ minWidth: 0 }}>
               <p className="eyebrow">Email</p>
               <a href={`mailto:${EMAIL}`} style={{ fontWeight: 500, wordBreak: 'break-all' }}>{EMAIL}</a>
             </div>
           </div>
-          <button className="btn btn-ghost btn-sm" onClick={copyEmail} aria-live="polite">
-            {copied ? <><Check size={14} /> {fr ? 'Copié' : 'Copied'}</> : <><Copy size={14} /> {fr ? 'Copier' : 'Copy'}</>}
-          </button>
-        </div>
+          <motion.button className="btn btn-ghost btn-sm" onClick={copyEmail} aria-live="polite" whileTap={{ scale: 0.95 }} style={{ minWidth: 96 }}>
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.span
+                key={copied ? 'ok' : 'copy'}
+                initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.15 }}
+                style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}
+              >
+                {copied ? <><Check size={14} /> {fr ? 'Copié' : 'Copied'}</> : <><Copy size={14} /> {fr ? 'Copier' : 'Copy'}</>}
+              </motion.span>
+            </AnimatePresence>
+          </motion.button>
+        </motion.div>
 
-        {/* Réseaux et téléphone */}
-        <a href={GITHUB} target="_blank" rel="noreferrer" className="tile hover reveal" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 14, minHeight: 120 }}>
+        {/* Réseaux */}
+        <motion.a variants={tileVariants} whileHover={tileHover} href={GITHUB} target="_blank" rel="noreferrer" className="tile hover" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 14, minHeight: 120 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between' }}><p className="eyebrow">GitHub</p><ArrowUpRight size={16} className="muted" /></div>
           <p style={{ fontWeight: 600 }}>@hashdiop</p>
-        </a>
-        <a href={LINKEDIN} target="_blank" rel="noreferrer" className="tile hover reveal" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 14, minHeight: 120 }}>
+        </motion.a>
+        <motion.a variants={tileVariants} whileHover={tileHover} href={LINKEDIN} target="_blank" rel="noreferrer" className="tile hover" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 14, minHeight: 120 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between' }}><p className="eyebrow">LinkedIn</p><ArrowUpRight size={16} className="muted" /></div>
           <p style={{ fontWeight: 600 }}>Cheikh Hassana Diop</p>
-        </a>
-      </div>
+        </motion.a>
+      </Grid>
 
-      <a href={`tel:${PHONE.replace(/\s/g, '')}`} className="reveal" style={{ display: 'inline-flex', alignItems: 'center', gap: 8, marginTop: 16, padding: '0 4px', fontSize: 14, color: 'var(--text-2)' }}>
+      <a href={`tel:${PHONE.replace(/\s/g, '')}`} style={{ display: 'inline-flex', alignItems: 'center', gap: 8, marginTop: 16, padding: '0 4px', fontSize: 14.5, color: 'var(--text-2)' }}>
         <Phone size={14} /> {PHONE}
       </a>
     </section>

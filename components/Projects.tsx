@@ -4,6 +4,8 @@ import Image from 'next/image'
 import { ArrowUpRight } from 'lucide-react'
 import { useLang } from '@/context/LangContext'
 import { PROJECTS, Project } from '@/lib/data'
+import { motion } from 'motion/react'
+import { Grid, SectionHead, tileVariants, tileHover } from '@/components/Motion'
 
 const GitHubIcon = () => (
   <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -54,24 +56,21 @@ export default function Projects() {
   return (
     <section id="projects" className="wrap section">
       <style dangerouslySetInnerHTML={{ __html: STYLES }} />
-      <div className="section-head reveal">
-        <h2>{fr ? 'Projets' : 'Projects'}</h2>
-        <p>04</p>
-      </div>
+      <SectionHead title={fr ? 'Projets' : 'Projects'} num="04" />
 
-      <div className="bento">
+      <Grid>
         {sorted.map((p, i) => {
           const big = !!p.featured
           // 1er = grande tuile, 2e = tuile large, les autres = tuiles simples
           const wide = !big && i === 1
           const span = big ? 'c2 r2 big' : wide ? 'c2 wide' : ''
           return (
-            <article key={p.id} className={`tile hover proj reveal ${span}`}>
+            <motion.article key={p.id} variants={tileVariants} whileHover={tileHover} className={`tile hover proj ${span}`}>
               <Shot p={p} />
               <div>
-                {big && <p className="eyebrow" style={{ color: 'var(--accent)', marginBottom: 6 }}>{fr ? 'Projet phare' : 'Featured'}</p>}
+                {big && <p className="eyebrow" style={{ color: 'var(--accent-text)', marginBottom: 6 }}>{fr ? 'Projet phare' : 'Featured'}</p>}
                 <h3 className="t-title">{p.title}</h3>
-                <p className="muted" style={{ fontSize: 14, marginTop: 6 }}>{fr ? p.descFr : p.descEn}</p>
+                <p className="body-text" style={{ marginTop: 6 }}>{fr ? p.descFr : p.descEn}</p>
               </div>
               <div className="chips">
                 {p.tags.map(tag => <span key={tag} className="chip">{tag}</span>)}
@@ -90,10 +89,10 @@ export default function Projects() {
                   )}
                 </div>
               )}
-            </article>
+            </motion.article>
           )
         })}
-      </div>
+      </Grid>
     </section>
   )
 }

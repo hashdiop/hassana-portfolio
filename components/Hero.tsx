@@ -25,12 +25,12 @@ const STYLES = `
 .hero-photo { min-height: 380px; }
 .hero-photo img { transition: transform .6s cubic-bezier(.16,1,.3,1); }
 .hero-photo:hover img { transform: scale(1.04); }
-.hero-photo-tag { position: absolute; left: 14px; bottom: 14px; right: 14px; display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-radius: 14px; background: rgba(14,15,18,.7); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); font-size: 13px; }
+.hero-photo-tag { position: absolute; left: 14px; bottom: 14px; right: 14px; display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-radius: 14px; background: var(--glass); color: var(--text); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); font-size: 13px; }
 .hero-small { display: flex; flex-direction: column; justify-content: space-between; gap: 14px; min-height: 183px; }
 .hero-clock { font-family: var(--mono); font-size: 34px; font-weight: 500; letter-spacing: -.02em; }
 .cv-tile { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .cv-tile .ic { width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--accent-bg); color: var(--accent); transition: background .2s, color .2s; }
-.cv-tile:hover .ic { background: var(--accent); color: #0a0a0a; }
+.cv-tile:hover .ic { background: var(--accent); color: var(--on-accent); }
 @media (max-width: 900px) { .hero-intro, .hero-photo { min-height: 0; } .hero-photo { aspect-ratio: 4/5; } }
 @media (max-width: 560px) { .hero-intro { padding: 24px; } .hero-photo { aspect-ratio: 1/1; } }
 `
@@ -87,7 +87,7 @@ export default function Hero() {
 
         {/* Disponibilité */}
         <div className="tile accent hero-small reveal">
-          <span className="dot" style={{ background: '#0a0a0a' }} />
+          <span className="dot" style={{ background: 'var(--on-accent)' }} />
           <div>
             <p className="t-title">{fr ? 'Disponible' : 'Available'}</p>
             <p className="muted" style={{ fontSize: 14 }}>

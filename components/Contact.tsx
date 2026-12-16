@@ -74,7 +74,7 @@ export default function Contact() {
 
           {status === 'sent' ? (
             <div role="status" style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '18px 0' }}>
-              <span style={{ width: 40, height: 40, borderRadius: '50%', background: '#0a0a0a', color: 'var(--accent)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Check size={20} /></span>
+              <span style={{ width: 40, height: 40, borderRadius: '50%', background: 'var(--on-accent)', color: 'var(--accent)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Check size={20} /></span>
               <div>
                 <p style={{ fontWeight: 600 }}>{fr ? 'Message envoyé' : 'Message sent'}</p>
                 <p className="muted" style={{ fontSize: 14 }}>{fr ? 'Je vous réponds sous 24 h.' : "I'll reply within 24h."}</p>
@@ -96,8 +96,8 @@ export default function Contact() {
                 <label htmlFor="c-msg">Message</label>
                 <textarea id="c-msg" className="input" placeholder={fr ? 'Décrivez votre projet en quelques lignes…' : 'Describe your project in a few lines…'} value={form.msg} onChange={set('msg')} disabled={status === 'sending'} />
               </div>
-              {err && <p role="alert" style={{ fontSize: 13, color: '#7a0b0b', fontWeight: 500 }}>{err}</p>}
-              {status === 'error' && <p role="alert" style={{ fontSize: 13, color: '#7a0b0b', fontWeight: 500 }}>{fr ? `Échec de l'envoi. Écrivez-moi à ${EMAIL}.` : `Sending failed. Email me at ${EMAIL}.`}</p>}
+              {err && <p role="alert" className="form-error">{err}</p>}
+              {status === 'error' && <p role="alert" className="form-error">{fr ? `Échec de l'envoi. Écrivez-moi à ${EMAIL}.` : `Sending failed. Email me at ${EMAIL}.`}</p>}
               <div>
                 <button type="submit" className="btn btn-dark" disabled={status === 'sending'} style={{ opacity: status === 'sending' ? .7 : 1 }}>
                   {status === 'sending' ? <Loader2 size={16} className="animate-spin" /> : null}

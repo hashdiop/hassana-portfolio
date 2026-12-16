@@ -1,9 +1,17 @@
-import type { Metadata } from 'next'
+import type { Metadata, Viewport } from 'next'
 import { Geist, Geist_Mono } from 'next/font/google'
 import './globals.css'
 import { LangProvider }   from '@/context/LangContext'
-import { AccentProvider } from '@/context/AccentContext'
+import { ThemeProvider }  from '@/context/ThemeContext'
+import { THEME_INIT_SCRIPT } from '@/lib/theme'
 import Analytics           from '@/components/Analytics'
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: '(prefers-color-scheme: dark)',  color: '#0e0f12' },
+    { media: '(prefers-color-scheme: light)', color: '#f4f4f1' },
+  ],
+}
 
 const geist     = Geist({ variable: '--font-geist', subsets: ['latin'], display: 'swap' })
 const geistMono = Geist_Mono({ variable: '--font-geist-mono', subsets: ['latin'], display: 'swap' })
@@ -87,14 +95,18 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="fr" className={`${geist.variable} ${geistMono.variable}`} suppressHydrationWarning>
+    <html lang="fr" className={`${geist.variable} ${geistMono.variable}`} data-theme="dark" suppressHydrationWarning>
+      <head>
+        {/* Applique le mode clair/sombre avant l'affichage (pas de flash) */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
       <body suppressHydrationWarning>
         <Analytics />
-        <AccentProvider>
+        <ThemeProvider>
           <LangProvider>
             {children}
           </LangProvider>
-        </AccentProvider>
+        </ThemeProvider>
       </body>
     </html>
   )

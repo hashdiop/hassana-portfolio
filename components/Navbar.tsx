@@ -1,9 +1,9 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { Menu, Paintbrush, X } from 'lucide-react'
+import { Menu, Moon, Sun, X } from 'lucide-react'
 import { useLang } from '@/context/LangContext'
-import { useAccent } from '@/context/AccentContext'
+import { useTheme } from '@/context/ThemeContext'
 import ChdMark from '@/components/ChdMark'
 
 const LINKS = [
@@ -18,20 +18,20 @@ const STYLES = `
 .nav-pill {
   pointer-events: auto; display: flex; align-items: center; gap: 4px;
   padding: 6px; border-radius: 999px;
-  background: rgba(23,24,29,.72); border: 1px solid var(--line);
+  background: var(--glass); border: 1px solid var(--line);
   backdrop-filter: blur(16px) saturate(1.4); -webkit-backdrop-filter: blur(16px) saturate(1.4);
   transition: box-shadow .3s, border-color .3s;
 }
-.nav-pill.scrolled { border-color: var(--line-2); box-shadow: 0 10px 40px rgba(0,0,0,.45); }
+.nav-pill.scrolled { border-color: var(--line-2); box-shadow: var(--shadow); }
 .nav-logo { display: flex; align-items: center; gap: 8px; padding: 0 12px 0 8px; height: 36px; font-weight: 600; letter-spacing: .02em; }
 .nav-link { height: 36px; padding: 0 14px; display: inline-flex; align-items: center; border-radius: 999px; font-size: 14px; color: var(--text-2); transition: color .2s, background .2s; }
-.nav-link:hover { color: var(--text); background: rgba(255,255,255,.06); }
-.nav-cta { height: 36px; padding: 0 16px; display: inline-flex; align-items: center; border-radius: 999px; font-size: 14px; font-weight: 500; background: var(--accent); color: #0a0a0a; transition: background .2s; }
+.nav-link:hover { color: var(--text); background: var(--hover); }
+.nav-cta { height: 36px; padding: 0 16px; display: inline-flex; align-items: center; border-radius: 999px; font-size: 14px; font-weight: 500; background: var(--accent); color: var(--on-accent); transition: background .2s; }
 .nav-cta:hover { background: var(--accent-hover); }
 .nav-sep { width: 1px; height: 20px; background: var(--line-2); margin: 0 4px; }
 .nav-icon { width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; color: var(--text-2); transition: color .2s, background .2s; }
-.nav-icon:hover { color: var(--text); background: rgba(255,255,255,.06); }
-.nav-lang { display: flex; padding: 3px; border-radius: 999px; background: rgba(255,255,255,.05); }
+.nav-icon:hover { color: var(--text); background: var(--hover); }
+.nav-lang { display: flex; padding: 3px; border-radius: 999px; background: var(--hover); }
 .nav-lang button { height: 30px; padding: 0 10px; border-radius: 999px; font-size: 12px; font-weight: 500; color: var(--text-3); transition: color .2s, background .2s; }
 .nav-lang button.on { background: var(--tile-2); color: var(--text); }
 .nav-desktop { display: flex; align-items: center; gap: 2px; }
@@ -39,12 +39,12 @@ const STYLES = `
 .nav-sheet {
   pointer-events: auto; position: absolute; top: 60px; left: 14px; right: 14px;
   display: flex; flex-direction: column; gap: 4px; padding: 8px; border-radius: 22px;
-  background: rgba(23,24,29,.95); border: 1px solid var(--line-2);
+  background: var(--glass-2); border: 1px solid var(--line-2); box-shadow: var(--shadow);
   backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
   animation: sheet-in .25s cubic-bezier(.16,1,.3,1);
 }
 .nav-sheet a { padding: 14px 16px; border-radius: 14px; font-size: 16px; }
-.nav-sheet a:hover { background: rgba(255,255,255,.06); }
+.nav-sheet a:hover { background: var(--hover); }
 @keyframes sheet-in { from { opacity: 0; transform: translateY(-8px); } }
 @media (max-width: 820px) {
   .nav-desktop { display: none; }
@@ -55,7 +55,7 @@ const STYLES = `
 
 export default function Navbar() {
   const { lang, setLang } = useLang()
-  const { openPicker } = useAccent()
+  const { mode, toggle } = useTheme()
   const [open, setOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
 
@@ -82,9 +82,13 @@ export default function Navbar() {
     </div>
   )
 
+  const toLight = mode === 'dark'
+  const themeLabel = lang === 'fr'
+    ? (toLight ? 'Passer en mode clair' : 'Passer en mode sombre')
+    : (toLight ? 'Switch to light mode' : 'Switch to dark mode')
   const themeBtn = (
-    <button className="nav-icon" onClick={openPicker} aria-label={lang === 'fr' ? 'Changer la couleur' : 'Change color'} title={lang === 'fr' ? 'Changer la couleur' : 'Change color'}>
-      <Paintbrush size={16} />
+    <button className="nav-icon" onClick={toggle} aria-label={themeLabel} title={themeLabel}>
+      {toLight ? <Sun size={17} /> : <Moon size={17} />}
     </button>
   )
 

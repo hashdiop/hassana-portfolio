@@ -1,7 +1,6 @@
 'use client'
 
 import { useEffect } from 'react'
-import ThemePicker   from '@/components/ThemePicker'
 import ScrollToTop   from '@/components/ScrollToTop'
 import Navbar        from '@/components/Navbar'
 import Hero          from '@/components/Hero'
@@ -68,7 +67,6 @@ export default function Page() {
         ]) }}
       />
 
-      <ThemePicker />
       <ScrollToTop />
       <Navbar />
       <main>

@@ -43,7 +43,7 @@ export default function Services() {
           <ol style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 12, flex: 1, justifyContent: 'center' }}>
             {PROCESS.map(p => (
               <li key={p.step} style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                <span style={{ width: 28, height: 28, borderRadius: '50%', background: '#0a0a0a', color: 'var(--accent)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 13, fontWeight: 600, flexShrink: 0 }}>
+                <span style={{ width: 28, height: 28, borderRadius: '50%', background: 'var(--on-accent)', color: 'var(--accent)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 13, fontWeight: 600, flexShrink: 0 }}>
                   {p.step}
                 </span>
                 <span style={{ fontWeight: 600, fontSize: 16 }}>{t(p.titleKey as TKey)}</span>

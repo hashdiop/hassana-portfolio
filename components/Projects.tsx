@@ -21,8 +21,8 @@ const STYLES = `
 @media (max-width: 560px) { .proj.wide .proj-shot { aspect-ratio: 16/10; } }
 .proj-shot img { transition: transform .6s cubic-bezier(.16,1,.3,1); }
 .proj:hover .proj-shot img { transform: scale(1.03); }
-.proj-bar { position: absolute; top: 0; left: 0; right: 0; height: 26px; display: flex; align-items: center; gap: 5px; padding: 0 10px; background: rgba(0,0,0,.25); }
-.proj-bar i { width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,.18); }
+.proj-bar { position: absolute; top: 0; left: 0; right: 0; height: 26px; display: flex; align-items: center; gap: 5px; padding: 0 10px; background: var(--hover); }
+.proj-bar i { width: 7px; height: 7px; border-radius: 50%; background: var(--line-2); }
 .proj-mock { position: absolute; inset: 26px 0 0; display: flex; align-items: center; justify-content: center; font-size: 64px; font-weight: 700; letter-spacing: -.04em; }
 .proj-links { display: flex; flex-wrap: wrap; gap: 8px; }
 `
